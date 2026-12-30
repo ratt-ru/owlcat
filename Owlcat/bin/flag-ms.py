@@ -241,7 +241,7 @@ if __name__ == "__main__":
     group.add_option("-g", "--fill-legacy", metavar="FLAGS", type="string",
                      help="fills legacy FLAG/FLAG_ROW columns using the specified FLAGS. When -f/--flag or -u/--unflag "
                           "or -r/--remove is used, legacy flags are implicitly reset using all bitflags: use '-g -' "
-                          "to skip this step. You may also use this option on its own to reset legacy flags (within the "
+                          "to skip this step (it is also skipped if FLAGS include +L). You may also use this option on its own to reset legacy flags (within the "
                           "specified data subset) using some bitmask. Use '-g 0' to clear legacy flags.")
     group.add_option("-c", "--create", action="store_true",
                      help="for -f/--flag option only: if a named flagset doesn't exist, creates "
@@ -418,9 +418,11 @@ if __name__ == "__main__":
             options.flagmask = "+L"
 
         # --flag/--unflag/--remove implies '-g all' by default, '-g -' skips the fill-legacy step
+        implicit_fill_legacy = False
         if options.flag or options.unflag or options.copy or options.remove:
             if options.fill_legacy is None:
                 options.fill_legacy = 'all'
+                implicit_fill_legacy = True
             elif options.fill_legacy == '-':
                 options.fill_legacy = None
 
@@ -447,6 +449,13 @@ if __name__ == "__main__":
                     msg += "\nPerhaps you forgot the -c/--create option?"
                 error(msg)
             setattr(options, opt, flagmask)
+
+        # If legacy flags are being changed directly via +L, then implicitly refilling them from the bitflags would undo
+        # the requested change (and, if there are no bitflags, clear all legacy flags in the selection). So skip this
+        # step, unless -g/--fill-legacy was explicitly given.
+        if implicit_fill_legacy and \
+                ((options.flag or 0) | (options.unflag or 0) | (options.copy or 0)) & flagger.LEGACY:
+            options.fill_legacy = None
 
         ## # clear the legacy flag itself from fill_legacy, otherwise it can have no effect
         ## if options.fill_legacy is not None:

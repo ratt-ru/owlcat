@@ -640,7 +640,7 @@ class Flagger(verbosity):
                     # update mask
                     for p, q in baselines:
                         rowmask |= (a1 == p) & (a2 == q)
-                    self.dprintf(2, "baseline selection leaves %d rows\n", nr)
+                    self.dprintf(2, "baseline selection leaves %d rows\n", rowmask.sum())
                 # else select all rows
                 else:
                     # rowmask will be True for all selected rows
@@ -802,7 +802,7 @@ class Flagger(verbosity):
                     if unflag:
                         self.dprint(4, "doing unflag")
                         if unflag&self.LEGACY:
-                            legacy_flag_column[unflag] = False
+                            legacy_flag_column[vismask] = False
                         if unflag&~self.LEGACY:
                             bitflags()[vismask] &= ~self._bf_type(unflag&~self.LEGACY)
                     # fill legacy flags
