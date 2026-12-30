@@ -27,5 +27,4 @@ setup(name='owlcat',
       packages=['Owlcat'],
       install_requires=install_requires,
       scripts=['Owlcat/bin/' + i for i in os.listdir('Owlcat/bin')],
-      data_files=[('Owlcat/bin/', ['Owlcat/bin/commands.list'])],
       )
