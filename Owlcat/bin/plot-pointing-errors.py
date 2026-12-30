@@ -285,7 +285,7 @@ if __name__ == "__main__":
 
         # fft scaling is 1/NTIMES, then later we multiply the non-0th-order terms by 2 since each fourier component's
         # power is split between itself and the conjugate
-        ft_slice = slice(0, NTIMES / 2 + 1)
+        ft_slice = slice(0, NTIMES // 2 + 1)
         dlm_fft = abs(numpy.fft.fft(dlm_mean))[:, :, ft_slice] / NTIMES
         dlm_fft[:, :, 1:] *= 2
         periods = 1 / abs(numpy.fft.fftfreq(NTIMES, interval)[1:])

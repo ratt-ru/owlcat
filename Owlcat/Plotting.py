@@ -241,7 +241,7 @@ class PlotCollectionSep(PlotCollection):
         if dual:
             # split ifrs into two sets (if number is odd, make sure first subset has the extra 1)
             n = len(grouplist)
-            nrow = len(grouplist) / 2
+            nrow = len(grouplist) // 2
             if n % 2:
                 nrow += 1
             # swap things around, so plots start at the bottom
@@ -339,8 +339,14 @@ class PlotCollectionSep(PlotCollection):
         if suptitle:
             fig.suptitle(suptitle, y=ytitle, size=8)
         if save:
-            fig.savefig(save, papertype=papertype, dpi=dpi,
-                        orientation='portrait' if not landscape else 'landscape')
+            dicokwargs = {
+                "dpi": dpi
+            }
+            # fix for matplotlib becoming stricter on papertype
+            if matplotlib.get_backend() == "ps":
+                dicokwargs["papertype"] = papertype
+                dicokwargs["orientation"] = 'portrait' if not landscape else 'landscape'
+            fig.savefig(save, **dicokwargs)
             print("===> Wrote", save)
         return fig
 
@@ -416,8 +422,14 @@ class ComplexCirclePlot(PlotCollection):
         if suptitle:
             fig.suptitle(suptitle, y=ytitle, size=10)
         if save:
-            fig.savefig(save, papertype=papertype, dpi=dpi,
-                        orientation='portrait' if not landscape else 'landscape')
+            dicokwargs = {
+                "dpi": dpi
+            }
+            # fix for matplotlib becoming stricter on papertype
+            if matplotlib.get_backend() == "ps":
+                dicokwargs["papertype"] = papertype
+                dicokwargs["orientation"] = 'portrait' if not landscape else 'landscape'
+            fig.savefig(save, **dicokwargs)
             print("===> Wrote", save)
         return fig
 
@@ -1192,12 +1204,8 @@ class LSTElevationPlot(AbstractBasePlot):
 
         verbose and print("Fields in {}:".format(msname))
 
-        tm_uniq = np.array(sorted(set(timestamps)))          # unique timestamps
-        timeslot_index =  { t:i for i, t in enumerate(tm_uniq)}   # timestamp -> timeslot number
-        ts = [timeslot_index[t] for t in timestamps]   # timeslot[row]
-        num_ts = len(tm_uniq)
-        import bisect
-        first_row_per_ts = [bisect.bisect_left(ts, its) for its in range(num_ts)]  # first row of any given timestamp
+        # sorted unique timestamps, and first row of any given timestamp. The MS need not be sorted by time.
+        tm_uniq, first_row_per_ts = np.unique(timestamps, return_index=True)
         time_ts = np.array([timestamps[row0] for row0 in first_row_per_ts])        # time per timestamp
         fid_ts = np.array([field_id[row0] for row0 in first_row_per_ts])           # field_id per timestamp
         scan_ts = np.array([scan[row0] for row0 in first_row_per_ts])              # scan per timestamp
